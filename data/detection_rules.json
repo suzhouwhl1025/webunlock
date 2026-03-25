@@ -1,0 +1,159 @@
+{
+  "version": "2026-03-25",
+  "rules": [
+    {
+      "id": "cloudflare",
+      "type": "cloudflare",
+      "patterns": [
+        "cf-browser-verification",
+        "cloudflare Ray ID",
+        "__cf_chl_rt_tk",
+        "attention required cloudflare",
+        "cloudflare.com/_cdn/"
+      ],
+      "status_codes": [403, 503],
+      "severity": "high",
+      "description": "目标网站使用了 Cloudflare CDN 防爬保护",
+      "tools": [
+        {"name": "cloudscraper", "priority": 1, "reason": "轻量级，自动化处理 Cloudflare 挑战，无需安装浏览器"},
+        {"name": "playwright", "priority": 2, "reason": "完整浏览器模拟，适合复杂 Cloudflare 挑战"}
+      ]
+    },
+    {
+      "id": "generic_captcha",
+      "type": "captcha",
+      "patterns": [
+        "captcha",
+        "验证码",
+        "人机验证",
+        "verify",
+        "安全验证",
+        "_captcha",
+        "captcha/"
+      ],
+      "severity": "high",
+      "description": "页面包含验证码挑战",
+      "tools": [
+        {"name": "ddddocr", "priority": 1, "reason": "国产 OCR 验证码识别，无需 API Key，完全本地运行"},
+        {"name": "playwright", "priority": 2, "reason": "完整浏览器环境，可配合油猴脚本"}
+      ]
+    },
+    {
+      "id": "js_redirect",
+      "type": "javascript",
+      "patterns": [
+        "window.location.href",
+        "window.location.replace",
+        "meta http-equiv=\"refresh\""
+      ],
+      "severity": "medium",
+      "description": "页面使用 JavaScript 进行重定向",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "完整执行 JavaScript，跟随重定向"},
+        {"name": "py_mini_racer", "priority": 2, "reason": "轻量级 JS 引擎，可解析重定向逻辑"}
+      ]
+    },
+    {
+      "id": "js_obfuscation",
+      "type": "javascript",
+      "patterns": [
+        "eval(",
+        "fromCharCode"
+      ],
+      "condition": "content_length < 5000",
+      "severity": "medium",
+      "description": "页面内容被 JavaScript 混淆加密",
+      "tools": [
+        {"name": "py_mini_racer", "priority": 1, "reason": "V8 引擎，可执行混淆 JS 并获取真实内容"},
+        {"name": "playwright", "priority": 2, "reason": "浏览器环境直接渲染混淆后的页面"}
+      ]
+    },
+    {
+      "id": "akamai",
+      "type": "akamai",
+      "patterns": [
+        "akamai.com",
+        "_abck",
+        "bmak",
+        "Antibot"
+      ],
+      "status_codes": [403],
+      "severity": "high",
+      "description": "网站使用了 Akamai Bot Manager 防护",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "模拟真实浏览器行为通过检测"}
+      ]
+    },
+    {
+      "id": "perimeterx",
+      "type": "perimeterx",
+      "patterns": [
+        "perimeterx",
+        "_pxff",
+        "pxuid"
+      ],
+      "severity": "high",
+      "description": "网站使用了 PerimeterX 防护",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "完整浏览器环境"}
+      ]
+    },
+    {
+      "id": "forbidden_403",
+      "type": "http_error",
+      "status_codes": [403],
+      "severity": "medium",
+      "description": "服务器拒绝访问 (HTTP 403)",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "可添加浏览器级 Headers 模拟真实访问"},
+        {"name": "cloudscraper", "priority": 2, "reason": "处理常见的 403 原因"}
+      ]
+    },
+    {
+      "id": "unauthorized_401",
+      "type": "http_error",
+      "status_codes": [401],
+      "severity": "high",
+      "description": "需要认证才能访问 (HTTP 401)",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "可处理登录表单和认证流程"}
+      ]
+    },
+    {
+      "id": "anti_bot",
+      "type": "anti_bot",
+      "patterns": [
+        "access denied",
+        "blocked",
+        "security check",
+        "请输入验证码",
+        "人机验证"
+      ],
+      "status_codes": [403, 200],
+      "severity": "medium",
+      "description": "网站使用了反爬/机器人检测",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "完整浏览器模拟，难以被检测"},
+        {"name": "cloudscraper", "priority": 2, "reason": "处理常见反爬 Headers"}
+      ]
+    },
+    {
+      "id": "timeout",
+      "type": "network",
+      "error": "timeout",
+      "severity": "low",
+      "description": "连接超时",
+      "tools": [
+        {"name": "playwright", "priority": 1, "reason": "可配置超时和重试"}
+      ]
+    },
+    {
+      "id": "connection_refused",
+      "type": "network",
+      "error": "refused",
+      "severity": "high",
+      "description": "连接被服务器拒绝，可能是 IP 被封禁",
+      "tools": []
+    }
+  ]
+}
